@@ -12,7 +12,7 @@ const S=crypto.subtle,U=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),q=i=>docu
 const dec=(k,b)=>S.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));
 async function start(raw){const k=await S.importKey('raw',raw,'AES-GCM',false,['decrypt']);
 const open=async u=>{const r=await fetch(u);if(!r.ok)throw Error('下載失敗 '+r.status);return dec(k,new Uint8Array(await r.arrayBuffer()))};
-const a=JSON.parse(new TextDecoder().decode(await open('app.dat')));
+const a=JSON.parse(new TextDecoder().decode(await open(new URLSearchParams(location.search).get('p')==='2'?'app2.dat':'app.dat')));
 window.__open=open;q('gs').textContent=a.css;document.title=a.title;document.body.innerHTML=a.html;const s=document.createElement('script');s.textContent=a.js;document.body.append(s)}
 q('f').onsubmit=async e=>{e.preventDefault();q('b').disabled=true;q('m').textContent='解鎖中…';let raw;
 try{const kek=await S.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:U(SALT),iterations:ITER},await S.importKey('raw',new TextEncoder().encode(q('p').value),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);raw=await dec(kek,U(WRAP))}
